@@ -7,21 +7,25 @@
 
     // Dimensiones condicionadas estrictas para garantizar proporciones perfectas
     $isLogin = ($type === 'login');
-    $maxHeight = $maxHeight ?? ($isLogin ? '110px' : '42px');
-    $maxWidth  = $maxWidth  ?? ($isLogin ? '340px' : '185px');
-    $iconSize  = $isLogin ? '50px' : '36px';
-    $svgSize   = $isLogin ? '34' : '24';
+    $maxHeight = $maxHeight ?? ($isLogin ? '110px' : '100px');
+    $maxWidth  = $maxWidth  ?? ($isLogin ? '340px' : '205px');
+    $iconSize  = $isLogin ? '50px' : '40px';
+    $svgSize   = $isLogin ? '34' : '26';
     $fontSize  = $isLogin ? 'fs-1' : 'h2';
-    $textLimit = $isLogin ? '320px' : '140px';
+    $textLimit = $isLogin ? '320px' : '150px';
 @endphp
 
 @if($customLogo && \Illuminate\Support\Facades\Storage::disk('public')->exists($customLogo))
-    <div class="logo-conditioned-wrapper d-inline-flex align-items-center justify-content-center" 
-         style="max-width: {{ $maxWidth }}; max-height: {{ $maxHeight }}; width: auto; height: auto; overflow: hidden;">
-        <img src="{{ asset('storage/' . $customLogo) }}" 
-             alt="{{ $appName }}" 
-             class="img-fluid" 
-             style="max-height: {{ $maxHeight }}; max-width: {{ $maxWidth }}; width: auto; height: auto; object-fit: contain; display: block;"
+    <div class="logo-conditioned-wrapper logo-type-{{ $type }} d-flex align-items-center justify-content-center"
+         style="max-inline-size: {{ $maxWidth }}; max-block-size: {{ $maxHeight }};">
+        <img src="{{ asset('storage/' . $customLogo) }}"
+             alt="{{ $appName }}"
+             class="img-fluid logo-conditioned-img"
+             @if($isLogin)
+                 style="max-block-size: {{ $maxHeight }}; max-inline-size: {{ $maxWidth }}; inline-size: auto; block-size: auto; object-fit: contain; display: block;"
+             @else
+                 style="max-block-size: {{ $maxHeight }}; max-inline-size: {{ $maxWidth }}; object-fit: contain; display: block;"
+             @endif
              loading="eager">
     </div>
 @else

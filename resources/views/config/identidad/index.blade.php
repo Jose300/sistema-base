@@ -43,8 +43,8 @@
     }
     .preview-real-frame.frame-navbar {
         width: 100%;
-        max-width: 220px;
-        min-height: 56px;
+        max-width: 230px;
+        min-height: 116px;
     }
     .preview-real-frame.frame-login {
         width: 100%;
@@ -228,11 +228,11 @@
                                     <i class="ti ti-shield-alert me-1"></i> Rango Mínimo: <strong>80 × 25 px</strong>
                                 </span>
                                 <span class="badge bg-blue-lt text-blue fw-bold" title="Tamaño óptimo para visualización nítida">
-                                    <i class="ti ti-sparkles me-1"></i> Tamaño Óptimo: <strong>185 × 42 px</strong>
+                                    <i class="ti ti-sparkles me-1"></i> Tamaño Óptimo: <strong>205 × 100 px</strong>
                                 </span>
                             </div>
                             <span class="badge bg-success-lt text-success font-monospace" style="font-size: 0.70rem;">
-                                <i class="ti ti-arrows-maximize me-1"></i> Auto-redimensionado activo
+                                <i class="ti ti-arrows-maximize me-1"></i> Auto-ajuste y centrado activo
                             </span>
                         </div>
 
@@ -243,33 +243,33 @@
                                         Vista Previa en Barra Lateral
                                     </div>
                                     <span class="badge bg-blue-lt text-blue font-monospace" style="font-size: 0.68rem;">
-                                        <i class="ti ti-dimensions me-1"></i> Visualización: 185 × 42 px
+                                        <i class="ti ti-dimensions me-1"></i> Visualización: 205 × 100 px
                                     </span>
                                 </div>
                                 <div class="preview-canvas mb-3">
                                     <div class="preview-real-frame frame-navbar shadow-sm">
-                                        <div id="preview-container-navbar" class="text-center d-flex align-items-center justify-content-center" style="max-width: 185px; max-height: 42px;">
+                                        <div id="preview-container-navbar" class="text-center d-flex align-items-center justify-content-center" style="width: 100%; max-width: 205px; height: 100px;">
                                             @if($logoNavbar && \Illuminate\Support\Facades\Storage::disk('public')->exists($logoNavbar))
                                                 <img src="{{ asset('storage/' . $logoNavbar) }}" 
                                                      id="img-preview-navbar" 
                                                      alt="Logo Navbar" 
                                                      class="img-fluid" 
-                                                     style="max-height: 42px; max-width: 185px; width: auto; height: auto; object-fit: contain; display: block;">
+                                                     style="max-height: 100px; max-width: 205px; width: 100%; height: 100%; object-fit: contain; display: block;">
                                             @else
                                                 <div id="default-preview-navbar" class="d-flex align-items-center justify-content-center">
-                                                    <div class="bg-primary-lt p-2 rounded-3 me-2 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px;">
+                                                    <div class="bg-primary-lt p-2 rounded-3 me-2 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 40px; height: 40px;">
                                                         <i class="ti ti-building-store text-primary fs-2"></i>
                                                     </div>
-                                                    <span class="h2 mb-0 fw-bold text-truncate" id="navbar-brand-preview-text" style="max-width: 135px;" title="{{ $appName }}">
+                                                    <span class="h2 mb-0 fw-bold text-truncate" id="navbar-brand-preview-text" style="max-width: 145px;" title="{{ $appName }}">
                                                         {{ $appName }}
                                                     </span>
                                                 </div>
-                                                <img src="" id="img-preview-navbar" alt="Logo Navbar" class="img-fluid d-none" style="max-height: 42px; max-width: 185px; width: auto; height: auto; object-fit: contain; display: block;">
+                                                <img src="" id="img-preview-navbar" alt="Logo Navbar" class="img-fluid d-none" style="max-height: 100px; max-width: 205px; width: 100%; height: 100%; object-fit: contain; display: block;">
                                             @endif
                                         </div>
                                     </div>
                                     <div id="res-indicator-navbar" class="text-secondary small mt-2 text-center font-monospace" style="font-size: 0.72rem;">
-                                        Proporción recomendada horizontal (~4:1) • Escalado automático proporcional
+                                        Proporción horizontal o cuadrada • Escalado automático proporcional y centrado
                                     </div>
                                 </div>
 
@@ -289,7 +289,7 @@
                                             <i class="ti ti-ban me-1"></i> Bloqueo si &lt; 80 × 25 px
                                         </span>
                                         <span class="badge bg-primary-lt text-primary font-monospace" style="font-size: 0.70rem;">
-                                            <i class="ti ti-check me-1"></i> Óptimo: 185 × 42 px
+                                            <i class="ti ti-check me-1"></i> Óptimo: 205 × 100 px
                                         </span>
                                     </div>
                                 </div>
@@ -607,8 +607,8 @@
                     const origH = this.naturalHeight;
                     const minW = target === 'login' ? 120 : 80;
                     const minH = target === 'login' ? 35 : 25;
-                    const optW = target === 'login' ? 280 : 185;
-                    const optH = target === 'login' ? 65 : 42;
+                    const optW = target === 'login' ? 280 : 205;
+                    const optH = target === 'login' ? 65 : 100;
                     const targetName = target === 'login' ? 'Inicio de Sesión' : 'Barra Lateral';
 
                     // Si la imagen es inferior al rango mínimo, PROHIBIR la carga
@@ -637,15 +637,19 @@
                         return;
                     }
 
-                    // Calcular dimensiones escaladas respetando la proporción
-                    const scale = Math.min(optW / origW, optH / origH, 1);
+                    // Calcular dimensiones escaladas respetando la proporción dentro del contenedor
+                    const scale = target === 'navbar'
+                        ? Math.min(optW / origW, optH / origH)
+                        : Math.min(optW / origW, optH / origH, 1);
                     const fitW = Math.round(origW * scale);
                     const fitH = Math.round(origH * scale);
 
                     if (resIndicator) {
-                        const resizeNotice = (origW > optW * 2 || origH > optH * 2) 
-                            ? `<span class="badge bg-azure-lt text-azure me-1"><i class="ti ti-arrows-minimize"></i> Redimensionado óptimo al guardar</span>`
-                            : `<span class="badge bg-green-lt text-success me-1"><i class="ti ti-check"></i> Tamaño óptimo</span>`;
+                        const resizeNotice = target === 'navbar'
+                            ? `<span class="badge bg-azure-lt text-azure me-1"><i class="ti ti-arrows-maximize"></i> Auto-ajuste, recorte de márgenes y centrado al guardar</span>`
+                            : ((origW > optW * 2 || origH > optH * 2) 
+                                ? `<span class="badge bg-azure-lt text-azure me-1"><i class="ti ti-arrows-minimize"></i> Redimensionado óptimo al guardar</span>`
+                                : `<span class="badge bg-green-lt text-success me-1"><i class="ti ti-check"></i> Tamaño óptimo</span>`);
 
                         resIndicator.innerHTML = `${resizeNotice} Original: <strong>${origW}×${origH} px</strong> ➔ Visualización: <strong class="text-primary font-monospace">${fitW}×${fitH} px</strong> (Proporción 100% conservada)`;
                     }
