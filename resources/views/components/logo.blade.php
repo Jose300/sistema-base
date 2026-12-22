@@ -7,7 +7,8 @@
 
     // Dimensiones condicionadas estrictas para garantizar proporciones perfectas
     $isLogin = ($type === 'login');
-    $showAppNameLogin = $isLogin && filter_var(setting('show_app_name_login', false), FILTER_VALIDATE_BOOLEAN);
+    $hideLoginTitle = $hideLoginTitle ?? false;
+    $showAppNameLogin = $isLogin && !$hideLoginTitle && filter_var(setting('show_app_name_login', true), FILTER_VALIDATE_BOOLEAN);
     $maxHeight = $maxHeight ?? ($isLogin ? '180px' : '100px');
     $maxWidth  = $maxWidth  ?? ($isLogin ? '360px' : '205px');
     $iconSize  = $isLogin ? '50px' : '40px';
@@ -28,8 +29,8 @@
                      loading="eager">
             </div>
             @if($showAppNameLogin)
-                <div class="mt-3 fw-bold text-dark text-center login-brand-app-name"
-                     style="font-size: clamp(1.25rem, 2.5vw, 1.55rem); letter-spacing: -0.02em; line-height: 1.25; max-inline-size: 100%; overflow-wrap: anywhere;">
+                <div class="mt-3 fw-bold text-center login-brand-app-name"
+                     style="font-size: 1.38rem; color: #165a9c; letter-spacing: -0.015em; line-height: 1.25; max-inline-size: 100%; overflow-wrap: anywhere;">
                     {{ $appName }}
                 </div>
             @endif

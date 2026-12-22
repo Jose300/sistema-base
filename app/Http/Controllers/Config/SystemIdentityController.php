@@ -18,7 +18,7 @@ class SystemIdentityController extends Controller
         $logoNavbar = setting('logo_navbar');
         $logoLogin = setting('logo_login');
         $favicon = setting('favicon');
-        $showAppNameLogin = filter_var(setting('show_app_name_login', false), FILTER_VALIDATE_BOOLEAN);
+        $showAppNameLogin = filter_var(setting('show_app_name_login', true), FILTER_VALIDATE_BOOLEAN);
 
         return view('config.identidad.index', compact(
             'appName',
@@ -124,7 +124,7 @@ class SystemIdentityController extends Controller
                 'success' => true,
                 'message' => 'Identidad del sistema actualizada exitosamente.',
                 'app_name' => setting('app_name'),
-                'show_app_name_login' => filter_var(setting('show_app_name_login', false), FILTER_VALIDATE_BOOLEAN),
+                'show_app_name_login' => filter_var(setting('show_app_name_login', true), FILTER_VALIDATE_BOOLEAN),
                 'logo_navbar_url' => setting('logo_navbar') ? asset('storage/' . setting('logo_navbar')) : null,
                 'logo_login_url' => setting('logo_login') ? asset('storage/' . setting('logo_login')) : null,
                 'favicon_url' => setting('favicon') ? asset('storage/' . setting('favicon')) : null,

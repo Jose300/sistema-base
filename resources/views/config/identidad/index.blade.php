@@ -386,9 +386,16 @@
                                             @endif
                                         </div>
                                         <div id="login-custom-app-name-preview"
-                                             class="mt-2 fw-bold text-dark text-center {{ ($hasCustomLoginLogo && $showAppNameLogin) ? '' : 'd-none' }}"
-                                             style="font-size: 1.25rem; letter-spacing: -0.02em; line-height: 1.25; max-width: 100%; overflow-wrap: anywhere;">
-                                            {{ $appName }}
+                                             class="mt-2 text-center {{ ($hasCustomLoginLogo && $showAppNameLogin) ? '' : 'd-none' }}"
+                                             style="max-width: 100%;">
+                                            <div id="login-custom-app-name-title"
+                                                 class="fw-bold mb-1"
+                                                 style="font-size: 1.25rem; color: #165a9c; letter-spacing: -0.015em; line-height: 1.25; overflow-wrap: anywhere;">
+                                                {{ $appName }}
+                                            </div>
+                                            <div class="text-secondary fw-semibold" style="font-size: 0.85rem;">
+                                                Ingresa a tu cuenta
+                                            </div>
                                         </div>
                                     </div>
                                     <div id="res-indicator-login" class="text-secondary small mt-2 text-center font-monospace" style="font-size: 0.72rem;">
@@ -582,6 +589,7 @@
         const navbarBrandPreview = document.getElementById('navbar-brand-preview-text');
         const loginBrandPreview = document.getElementById('login-brand-preview-text');
         const loginCustomAppNamePreview = document.getElementById('login-custom-app-name-preview');
+        const loginCustomAppNameTitle = document.getElementById('login-custom-app-name-title');
         const toggleShowAppNameLogin = document.getElementById('show_app_name_login');
 
         window.syncLoginAppNamePreview = function () {
@@ -599,7 +607,7 @@
                 if (tabMockTitle) tabMockTitle.textContent = 'Inicio - ' + val;
                 if (navbarBrandPreview) navbarBrandPreview.textContent = val;
                 if (loginBrandPreview) loginBrandPreview.textContent = val;
-                if (loginCustomAppNamePreview) loginCustomAppNamePreview.textContent = val;
+                if (loginCustomAppNameTitle) loginCustomAppNameTitle.textContent = val;
             });
         }
 
