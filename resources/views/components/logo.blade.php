@@ -7,8 +7,9 @@
 
     // Dimensiones condicionadas estrictas para garantizar proporciones perfectas
     $isLogin = ($type === 'login');
-    $maxHeight = $maxHeight ?? ($isLogin ? '110px' : '100px');
-    $maxWidth  = $maxWidth  ?? ($isLogin ? '340px' : '205px');
+    $showAppNameLogin = $isLogin && filter_var(setting('show_app_name_login', false), FILTER_VALIDATE_BOOLEAN);
+    $maxHeight = $maxHeight ?? ($isLogin ? '180px' : '100px');
+    $maxWidth  = $maxWidth  ?? ($isLogin ? '360px' : '205px');
     $iconSize  = $isLogin ? '50px' : '40px';
     $svgSize   = $isLogin ? '34' : '26';
     $fontSize  = $isLogin ? 'fs-1' : 'h2';
@@ -16,18 +17,33 @@
 @endphp
 
 @if($customLogo && \Illuminate\Support\Facades\Storage::disk('public')->exists($customLogo))
-    <div class="logo-conditioned-wrapper logo-type-{{ $type }} d-flex align-items-center justify-content-center"
-         style="max-inline-size: {{ $maxWidth }}; max-block-size: {{ $maxHeight }};">
-        <img src="{{ asset('storage/' . $customLogo) }}"
-             alt="{{ $appName }}"
-             class="img-fluid logo-conditioned-img"
-             @if($isLogin)
-                 style="max-block-size: {{ $maxHeight }}; max-inline-size: {{ $maxWidth }}; inline-size: auto; block-size: auto; object-fit: contain; display: block;"
-             @else
+    @if($isLogin)
+        <div class="d-flex flex-column align-items-center justify-content-center w-100">
+            <div class="logo-conditioned-wrapper logo-type-login d-flex align-items-center justify-content-center"
+                 style="inline-size: 100%; max-inline-size: {{ $maxWidth }}; block-size: {{ $maxHeight }};">
+                <img src="{{ asset('storage/' . $customLogo) }}"
+                     alt="{{ $appName }}"
+                     class="img-fluid logo-conditioned-img"
+                     style="inline-size: 100%; block-size: 100%; max-inline-size: {{ $maxWidth }}; max-block-size: {{ $maxHeight }}; object-fit: contain; display: block;"
+                     loading="eager">
+            </div>
+            @if($showAppNameLogin)
+                <div class="mt-3 fw-bold text-dark text-center login-brand-app-name"
+                     style="font-size: clamp(1.25rem, 2.5vw, 1.55rem); letter-spacing: -0.02em; line-height: 1.25; max-inline-size: 100%; overflow-wrap: anywhere;">
+                    {{ $appName }}
+                </div>
+            @endif
+        </div>
+    @else
+        <div class="logo-conditioned-wrapper logo-type-{{ $type }} d-flex align-items-center justify-content-center"
+             style="max-inline-size: {{ $maxWidth }}; max-block-size: {{ $maxHeight }};">
+            <img src="{{ asset('storage/' . $customLogo) }}"
+                 alt="{{ $appName }}"
+                 class="img-fluid logo-conditioned-img"
                  style="max-block-size: {{ $maxHeight }}; max-inline-size: {{ $maxWidth }}; object-fit: contain; display: block;"
-             @endif
-             loading="eager">
-    </div>
+                 loading="eager">
+        </div>
+    @endif
 @else
     <div class="d-inline-flex align-items-center justify-content-center" style="max-width: 100%;">
         <div class="bg-primary-lt p-2 rounded-3 me-2 d-flex align-items-center justify-content-center flex-shrink-0" 

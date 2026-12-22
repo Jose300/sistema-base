@@ -18,12 +18,14 @@ class SystemIdentityController extends Controller
         $logoNavbar = setting('logo_navbar');
         $logoLogin = setting('logo_login');
         $favicon = setting('favicon');
+        $showAppNameLogin = filter_var(setting('show_app_name_login', false), FILTER_VALIDATE_BOOLEAN);
 
         return view('config.identidad.index', compact(
             'appName',
             'logoNavbar',
             'logoLogin',
-            'favicon'
+            'favicon',
+            'showAppNameLogin'
         ));
     }
 
@@ -37,6 +39,7 @@ class SystemIdentityController extends Controller
             'logo_navbar' => ['nullable', 'file', 'mimes:png,jpg,jpeg,svg,webp', 'max:2048'],
             'logo_login' => ['nullable', 'file', 'mimes:png,jpg,jpeg,svg,webp', 'max:2048'],
             'favicon' => ['nullable', 'file', 'mimes:ico,png,svg', 'max:1024'],
+            'show_app_name_login' => ['nullable', 'boolean'],
         ], [
             'app_name.required' => 'El nombre del sistema es obligatorio.',
             'app_name.max' => 'El nombre del sistema no debe exceder 60 caracteres.',
@@ -85,8 +88,9 @@ class SystemIdentityController extends Controller
             }
         }
 
-        // 1. Guardar Nombre del Sistema
+        // 1. Guardar Nombre del Sistema y preferencia de visualización en Login
         Setting::set('app_name', trim($request->app_name), 'identity');
+        Setting::set('show_app_name_login', $request->boolean('show_app_name_login') ? '1' : '0', 'identity');
 
         // 2. Procesar, recortar márgenes vacíos y redimensionar Logotipo de Barra Lateral (Navbar: Máx. óptimo 410 × 200 px @2x)
         if ($request->boolean('remove_logo_navbar')) {
@@ -97,12 +101,12 @@ class SystemIdentityController extends Controller
             Setting::set('logo_navbar', $path, 'identity');
         }
 
-        // 3. Procesar y Redimensionar Logotipo de Inicio de Sesión (Login: Máx. óptimo 560 × 130 px @2x)
+        // 3. Procesar, recortar márgenes vacíos y redimensionar Logotipo de Inicio de Sesión (Login: Máx. óptimo 720 × 360 px @2x)
         if ($request->boolean('remove_logo_login')) {
             $this->deleteStoredFile('logo_login');
         } elseif ($request->hasFile('logo_login')) {
             $this->deleteStoredFile('logo_login');
-            $path = $this->storeAndOptimizeImage($request->file('logo_login'), 560, 130);
+            $path = $this->storeAndOptimizeImage($request->file('logo_login'), 720, 360, true);
             Setting::set('logo_login', $path, 'identity');
         }
 
@@ -120,6 +124,7 @@ class SystemIdentityController extends Controller
                 'success' => true,
                 'message' => 'Identidad del sistema actualizada exitosamente.',
                 'app_name' => setting('app_name'),
+                'show_app_name_login' => filter_var(setting('show_app_name_login', false), FILTER_VALIDATE_BOOLEAN),
                 'logo_navbar_url' => setting('logo_navbar') ? asset('storage/' . setting('logo_navbar')) : null,
                 'logo_login_url' => setting('logo_login') ? asset('storage/' . setting('logo_login')) : null,
                 'favicon_url' => setting('favicon') ? asset('storage/' . setting('favicon')) : null,
