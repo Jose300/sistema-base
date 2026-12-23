@@ -86,7 +86,7 @@ class ErrorLogService
                 $requestData = array_merge($requestData ?? [], ['_extra_context' => $extraContext]);
             }
 
-            return LogError::create([
+            $logError = LogError::create([
                 'nivel' => strtoupper($nivel),
                 'clase_error' => $clase,
                 'mensaje' => $e->getMessage() ?: ('Excepción ' . class_basename($e)),
@@ -106,6 +106,16 @@ class ErrorLogService
                 'estado' => 'pendiente',
                 'hash' => $hash,
             ]);
+
+            if (in_array(strtoupper($nivel), ['CRITICAL', 'EMERGENCY', 'ALERT'], true)) {
+                try {
+                    AlertaNotificationService::notificarErrorCritico($logError);
+                } catch (Throwable $alertError) {
+                    Log::warning('ErrorLogService no pudo emitir alerta de error crítico: ' . $alertError->getMessage());
+                }
+            }
+
+            return $logError;
         } catch (Throwable $loggingError) {
             Log::error("ErrorLogService falló al registrar excepción en BD: " . $loggingError->getMessage());
             return null;

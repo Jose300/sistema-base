@@ -273,6 +273,22 @@
                                         <div class="invalid-feedback d-block">{{ $message }}</div>
                                     @enderror
                                 </div>
+
+                                <div class="col-md-12">
+                                    <label class="form-label">
+                                        <i class="ti ti-brand-telegram text-azure me-1"></i> Telegram Chat ID Personal <span class="text-muted fw-normal">(Notificaciones)</span>
+                                    </label>
+                                    <div class="input-icon">
+                                        <span class="input-icon-addon">
+                                            <i class="ti ti-brand-telegram text-azure"></i>
+                                        </span>
+                                        <input type="text" name="telegram_chat_id" class="form-control font-monospace @error('telegram_chat_id') is-invalid @enderror" value="{{ old('telegram_chat_id', $user->telegram_chat_id) }}" placeholder="Ej: 123456789">
+                                    </div>
+                                    <small class="form-hint">Tu Chat ID personal para recibir alertas privadas en Telegram (escribe a <b>@userinfobot</b> e inicia conversación con el bot del sistema).</small>
+                                    @error('telegram_chat_id')
+                                        <div class="invalid-feedback d-block">{{ $message }}</div>
+                                    @enderror
+                                </div>
                             </div>
 
                             <hr class="my-4">

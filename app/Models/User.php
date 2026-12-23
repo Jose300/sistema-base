@@ -11,7 +11,7 @@ use Illuminate\Notifications\Notifiable;
 use App\Traits\Auditable;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['first_name', 'last_name', 'name', 'email', 'password', 'status', 'country_code', 'area_code', 'phone'])]
+#[Fillable(['first_name', 'last_name', 'name', 'email', 'password', 'status', 'country_code', 'area_code', 'phone', 'telegram_chat_id'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {

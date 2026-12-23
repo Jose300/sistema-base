@@ -29,6 +29,7 @@ class UpdateUserRequest extends FormRequest
             'country_code' => 'nullable|string|max:10',
             'area_code' => 'nullable|string|max:10',
             'phone' => 'nullable|string|max:20',
+            'telegram_chat_id' => 'nullable|string|max:100',
             'password' => 'nullable|string|min:8|confirmed',
             'role' => 'required|exists:roles,name',
             'status' => 'required|string',

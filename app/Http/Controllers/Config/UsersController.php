@@ -28,6 +28,7 @@ class UsersController extends Controller
             'country_code' => $request->country_code,
             'area_code' => $request->area_code,
             'phone' => $request->phone,
+            'telegram_chat_id' => $this->sanitizarTelegramChatId($request->input('telegram_chat_id')),
             'password' => bcrypt($request->password),
             'status' => $request->status,
         ]);
@@ -62,6 +63,7 @@ class UsersController extends Controller
             'country_code' => $request->country_code,
             'area_code' => $request->area_code,
             'phone' => $request->phone,
+            'telegram_chat_id' => $this->sanitizarTelegramChatId($request->input('telegram_chat_id')),
             'status' => $request->status,
         ]);
 
@@ -85,5 +87,14 @@ class UsersController extends Controller
     {
         $usuario->delete();
         return redirect()->route('usuarios.index')->with('success', 'Usuario eliminado correctamente.');
+    }
+
+    protected function sanitizarTelegramChatId(?string $chatId): ?string
+    {
+        $clean = trim((string) ($chatId ?? ''));
+        if ($clean === '' || str_starts_with($clean, '-')) {
+            return null;
+        }
+        return $clean;
     }
 }

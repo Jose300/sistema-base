@@ -223,10 +223,223 @@
             border-color: #bd2d2d !important;
             color: #ffffff !important;
         }
+
+        /* ==========================================================================
+           CENTRO DE NOTIFICACIONES (ESTILO INBOX MODERNO & CAMPANA ANIMADA)
+           ========================================================================== */
+        .page-body:has(.ios-notif-stage) > .container-fluid,
+        .page-body:has(.ios-notif-stage) > .container-xl {
+            max-width: 100% !important;
+        }
+
+        .ios-notif-stage {
+            background-color: #ffffff;
+            border-radius: 16px;
+            padding: 24px 28px;
+            width: 100%;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            border: 1px solid #e2e8f0;
+            min-height: calc(100vh - 160px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .ios-notif-empty {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4rem 1rem;
+            color: #64748b;
+        }
+
+        .ios-notif-filter-strip {
+            background-color: #E8F2FC;
+            border: 1px solid #cce0f5;
+            border-radius: 14px;
+            padding: 8px 14px;
+            margin-bottom: 22px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 8px rgba(0, 84, 166, 0.05);
+        }
+
+        .ios-filter-pill {
+            color: #1e3a5f;
+            font-size: 0.83rem;
+            font-weight: 600;
+            padding: 6px 13px;
+            border-radius: 9px;
+            text-decoration: none;
+            transition: all 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .ios-filter-pill:hover {
+            color: #0b2545;
+            background-color: #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .ios-filter-pill.active {
+            color: #ffffff;
+            background-color: #007aff;
+            box-shadow: 0 2px 8px rgba(0, 122, 255, 0.35);
+        }
+
+        .ios-filter-pill.is-reset {
+            color: #d63939;
+        }
+
+        .ios-filter-pill.is-reset:hover {
+            color: #b91c1c;
+            background-color: #fee2e2;
+        }
+
+        .notif-compact-list {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .notif-compact-item {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 8px 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.16s ease-in-out;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+            min-height: 54px;
+        }
+
+        .notif-compact-item:hover {
+            background-color: #f8fafc;
+            border-color: #cbd5e1;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+            transform: translateY(-1px);
+        }
+
+        .notif-compact-item.is-unread {
+            background-color: #ffffff;
+            border-left: 4.5px solid #007aff;
+            box-shadow: 0 2px 8px rgba(0, 122, 255, 0.08);
+        }
+
+        .notif-compact-item.is-read {
+            background-color: #fbfcfd;
+            border-left: 4.5px solid transparent;
+            opacity: 0.88;
+        }
+
+        .notif-compact-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 18px;
+            flex-shrink: 0;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+        }
+
+        .notif-compact-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .notif-compact-meta {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            font-size: 0.77rem;
+            color: #64748b;
+            margin-bottom: 2px;
+        }
+
+        .notif-compact-title {
+            font-size: 0.89rem;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.25;
+            margin-right: 6px;
+        }
+
+        .notif-compact-item.is-read .notif-compact-title {
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .notif-compact-msg {
+            font-size: 0.82rem;
+            color: #475569;
+            line-height: 1.25;
+            display: inline;
+        }
+
+        .notif-compact-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        @keyframes bellTitilarRojo {
+            0%, 100% {
+                color: #d63939 !important;
+                transform: rotate(0deg) scale(1);
+                filter: drop-shadow(0 0 2px rgba(214, 57, 57, 0.4));
+            }
+            15% {
+                color: #ff0000 !important;
+                transform: rotate(-14deg) scale(1.18);
+                filter: drop-shadow(0 0 8px rgba(255, 0, 0, 0.85));
+            }
+            30% {
+                color: #d63939 !important;
+                transform: rotate(14deg) scale(1.18);
+                filter: drop-shadow(0 0 10px rgba(255, 0, 0, 0.9));
+            }
+            45% {
+                color: #ff0000 !important;
+                transform: rotate(-8deg) scale(1.1);
+                filter: drop-shadow(0 0 6px rgba(255, 0, 0, 0.8));
+            }
+            60% {
+                color: #d63939 !important;
+                transform: rotate(8deg) scale(1.1);
+            }
+            75% {
+                color: #ff0000 !important;
+                transform: rotate(0deg) scale(1.04);
+            }
+        }
+
+        .bell-titilar-rojo {
+            color: #d63939 !important;
+            animation: bellTitilarRojo 1.3s infinite ease-in-out !important;
+            display: inline-block !important;
+            transform-origin: top center !important;
+        }
     </style>
     @stack('css')
 </head>
 <body>
+    @php
+        $unreadAlertsCount = auth()->check() && \Illuminate\Support\Facades\Schema::hasTable('notifications')
+            ? auth()->user()->unreadNotifications()->count()
+            : 0;
+    @endphp
     <div class="page">
         <!-- Sidebar -->
         <aside class="navbar navbar-vertical navbar-expand-md bg-white">
@@ -254,6 +467,19 @@
                                 <span class="nav-link-title">Inicio</span>
                             </a>
                         </li>
+                        <li class="nav-item {{ request()->is('notificaciones*') ? 'active' : '' }}">
+                            <a class="nav-link d-flex align-items-center justify-content-between" href="{{ route('notificaciones.index') }}">
+                                <span class="d-flex align-items-center">
+                                    <span class="nav-link-icon">
+                                        <i class="ti ti-bell" style="color: #f59f00 !important;"></i>
+                                    </span>
+                                    <span class="nav-link-title">Notificaciones</span>
+                                </span>
+                                <span class="badge bg-danger text-white rounded-pill ms-auto app-sidebar-unread-badge {{ $unreadAlertsCount > 0 ? '' : 'd-none' }}" style="font-size: 0.72rem; padding: 2px 7px; font-weight: 700;">
+                                    {{ $unreadAlertsCount > 99 ? '99+' : $unreadAlertsCount }}
+                                </span>
+                            </a>
+                        </li>
                         <li class="nav-item {{ request()->is('perfil*') ? 'active' : '' }}">
                             <a class="nav-link" href="{{ route('perfil.index') }}">
                                 <span class="nav-link-icon">
@@ -262,7 +488,7 @@
                                 <span class="nav-link-title">Mi Perfil</span>
                             </a>
                         </li>
-                        @canany(['ver-usuarios', 'ver-roles', 'ver-permisos', 'ver-identidad', 'ver-auditoria', 'ver-logs', 'ver-sistema', 'ver-conexiones'])
+                        @canany(['ver-usuarios', 'ver-roles', 'ver-permisos', 'ver-identidad', 'ver-auditoria', 'ver-logs', 'ver-sistema', 'ver-conexiones', 'configurar-alertas'])
                         <li class="nav-item dropdown {{ request()->is('configuracion*') ? 'active' : '' }}">
                             <a class="nav-link dropdown-toggle" href="#navbar-config" data-bs-toggle="dropdown" data-bs-auto-close="false" role="button" aria-expanded="false">
                                 <span class="nav-link-icon">
@@ -306,6 +532,15 @@
                                                 <i class="ti ti-devices" style="color: #0ca678 !important;"></i>
                                             </span>
                                             Conexiones
+                                        </a>
+                                        @endcan
+
+                                        @can('configurar-alertas')
+                                        <a class="dropdown-item {{ request()->is('configuracion/alertas*') ? 'active' : '' }}" href="{{ route('alertas.index') }}">
+                                            <span class="nav-link-icon d-md-none d-lg-inline-block me-2">
+                                                <i class="ti ti-bell-ringing" style="color: #0ea5e9 !important;"></i>
+                                            </span>
+                                            Alertas &amp; Notificaciones
                                         </a>
                                         @endcan
 

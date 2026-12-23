@@ -72,12 +72,46 @@
                 <table class="table card-table table-vcenter text-nowrap table-hover" id="permissions-table">
                     <thead class="bg-light">
                         <tr>
-                            <th class="border-bottom-0 text-start fw-bold ps-3 text-secondary text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.05em; min-width: 280px;">
+                            <th class="border-bottom-0 text-start fw-bold ps-3 text-secondary text-uppercase align-middle" style="font-size: 0.75rem; letter-spacing: 0.05em; min-width: 280px;">
                                 PERMISO DEL SISTEMA <i class="ti ti-arrows-sort text-muted ms-1"></i>
                             </th>
                             @foreach($roles as $role)
-                            <th class="border-bottom-0 text-center fw-bold text-secondary text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.05em;">
-                                {{ strtoupper($role->name) }} <i class="ti ti-arrows-sort text-muted ms-1"></i>
+                            @php
+                                $isDevelopHeader = strtolower($role->name) === 'develop';
+                                $isAllChecked = $roleAllChecked[$role->id] ?? false;
+                            @endphp
+                            <th class="border-bottom-0 text-center fw-bold text-secondary text-uppercase align-middle py-2" style="font-size: 0.75rem; letter-spacing: 0.05em;" data-role-title="{{ strtoupper($role->name) }}">
+                                <div class="d-flex flex-column align-items-center justify-content-center gap-1">
+                                    <div>
+                                        {{ strtoupper($role->name) }} <i class="ti ti-arrows-sort text-muted ms-1"></i>
+                                    </div>
+                                    @if($isDevelopHeader)
+                                    <label class="form-check perm-header-check"
+                                           style="cursor: not-allowed;"
+                                           onclick="return false;"
+                                           title="Control Total: El rol Develop posee todos los permisos permanentemente activos.">
+                                        <input class="form-check-input" type="checkbox" checked disabled
+                                               style="cursor: not-allowed; opacity: 1; background-color: var(--tblr-primary) !important; border-color: var(--tblr-primary) !important;">
+                                        <span class="fw-bold text-dark" style="font-size: 0.68rem; line-height: 1;">
+                                            TODOS <i class="ti ti-lock text-warning" style="font-size: 0.8rem; vertical-align: -1px;"></i>
+                                        </span>
+                                    </label>
+                                    @else
+                                    <label class="form-check perm-header-check"
+                                           style="cursor: pointer;"
+                                           title="Marcar o desmarcar todos los permisos para {{ $role->name }}">
+                                        <input class="form-check-input role-toggle-all" type="checkbox"
+                                               style="cursor: pointer;"
+                                               data-role-id="{{ $role->id }}"
+                                               data-role-name="{{ $role->name }}"
+                                               {{ $isAllChecked ? 'checked' : '' }}
+                                               @cannot('asignar-permisos') disabled title="Usted no posee los privilegios necesarios para asignar permisos." @endcannot>
+                                        <span class="fw-semibold text-secondary role-toggle-all-label" style="font-size: 0.68rem; line-height: 1;">
+                                            TODOS
+                                        </span>
+                                    </label>
+                                    @endif
+                                </div>
                             </th>
                             @endforeach
                         </tr>
@@ -94,6 +128,8 @@
                                 'Sistema' => 'teal',
                                 'Info. Sistema' => 'teal',
                                 'Identidad del Sistema' => 'pink',
+                                'Conexiones' => 'teal',
+                                'Notificaciones' => 'warning',
                             ];
                         @endphp
 
@@ -241,6 +277,29 @@
         background-color: #f1f5f9;
         color: var(--tblr-primary) !important;
     }
+    .perm-header-check {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 0.35rem !important;
+        padding-left: 0 !important;
+        margin: 0 !important;
+        min-height: unset !important;
+        user-select: none;
+    }
+    .perm-header-check .form-check-input {
+        float: none !important;
+        margin: 0 !important;
+        width: 1.05rem !important;
+        height: 1.05rem !important;
+        border-radius: 0.25rem !important;
+        border: 1.5px solid #94a3b8;
+        flex-shrink: 0;
+    }
+    .perm-header-check .form-check-input:checked {
+        background-color: var(--tblr-primary) !important;
+        border-color: var(--tblr-primary) !important;
+    }
 </style>
 @endpush
 
@@ -305,7 +364,9 @@
                 const headerCells = table.querySelectorAll('thead th');
                 let headerRow = [];
                 headerCells.forEach(th => {
-                    headerRow.push('"' + th.innerText.replace(/[\n\r]+/g, ' ').replace(/\s+/g, ' ').trim() + '"');
+                    const roleTitle = th.getAttribute('data-role-title');
+                    const text = roleTitle || th.innerText.replace(/[\n\r]+/g, ' ').replace(/\s+/g, ' ').trim();
+                    headerRow.push('"' + text + '"');
                 });
                 csv.push(headerRow.join(';'));
 
@@ -343,6 +404,105 @@
             });
         }
 
+        function showPermissionToast(success, message) {
+            const iconBox = document.querySelector('.toast-icon');
+            const icon = iconBox.querySelector('i');
+            const progressBar = document.getElementById('toast-progress');
+
+            if (success) {
+                iconBox.className = 'toast-icon me-3 d-flex align-items-center justify-content-center bg-success-lt rounded-circle';
+                icon.className = 'ti ti-check text-success fs-2';
+                progressBar.className = 'progress-bar bg-success';
+                toastMsg.textContent = message;
+            } else {
+                iconBox.className = 'toast-icon me-3 d-flex align-items-center justify-content-center bg-danger-lt rounded-circle';
+                icon.className = 'ti ti-x text-danger fs-2';
+                progressBar.className = 'progress-bar bg-danger';
+                toastMsg.textContent = message || 'No se pudo actualizar el permiso.';
+            }
+
+            progressBar.style.transition = 'none';
+            progressBar.style.width = '100%';
+            toast.show();
+
+            setTimeout(() => {
+                progressBar.style.transition = 'width 3s linear';
+                progressBar.style.width = '0%';
+            }, 60);
+        }
+
+        // Manejo del checkbox maestro "TODOS" por columna de rol
+        document.querySelectorAll('.role-toggle-all').forEach(toggleAll => {
+            toggleAll.addEventListener('change', function() {
+                const roleId = this.dataset.roleId;
+                const isChecked = this.checked;
+                const roleInputs = Array.from(document.querySelectorAll(`.permission-toggle[data-role-id="${roleId}"]`));
+                const previousStates = roleInputs.map(input => ({
+                    input,
+                    checked: input.checked
+                }));
+
+                this.disabled = true;
+                roleInputs.forEach(input => {
+                    input.checked = isChecked;
+                    input.disabled = true;
+                    const label = input.closest('td')?.querySelector('.form-check-label');
+                    if (label) {
+                        label.textContent = isChecked ? 'ON' : 'OFF';
+                        label.className = 'form-check-label small fw-bold ' + (isChecked ? 'text-primary' : 'text-secondary');
+                    }
+                });
+
+                fetch("{{ route('permisos.toggle-all') }}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': "{{ csrf_token() }}"
+                    },
+                    body: JSON.stringify({
+                        role_id: roleId,
+                        state: isChecked
+                    })
+                })
+                .then(response => response.json().then(data => ({ status: response.status, body: data })))
+                .then(({ body }) => {
+                    this.disabled = false;
+                    roleInputs.forEach(input => { input.disabled = false; });
+
+                    if (body.success) {
+                        showPermissionToast(true, body.message);
+                    } else {
+                        this.checked = !isChecked;
+                        previousStates.forEach(({ input, checked }) => {
+                            input.checked = checked;
+                            const label = input.closest('td')?.querySelector('.form-check-label');
+                            if (label) {
+                                label.textContent = checked ? 'ON' : 'OFF';
+                                label.className = 'form-check-label small fw-bold ' + (checked ? 'text-primary' : 'text-secondary');
+                            }
+                        });
+                        showPermissionToast(false, body.message);
+                    }
+                })
+                .catch(() => {
+                    this.disabled = false;
+                    this.checked = !isChecked;
+                    previousStates.forEach(({ input, checked }) => {
+                        input.disabled = false;
+                        input.checked = checked;
+                        const label = input.closest('td')?.querySelector('.form-check-label');
+                        if (label) {
+                            label.textContent = checked ? 'ON' : 'OFF';
+                            label.className = 'form-check-label small fw-bold ' + (checked ? 'text-primary' : 'text-secondary');
+                        }
+                    });
+                    showPermissionToast(false, 'Error de conexión con el servidor.');
+                });
+            });
+        });
+
         // Manejo de switches interactivos para otros roles
         toggles.forEach(toggle => {
             toggle.addEventListener('change', function() {
@@ -350,7 +510,8 @@
                 const permissionId = this.dataset.permissionId;
                 const isChecked = this.checked;
                 const label = this.closest('td').querySelector('.form-check-label');
-                
+                const headerToggle = document.querySelector(`.role-toggle-all[data-role-id="${roleId}"]`);
+
                 // Actualización visual inmediata
                 if (label) {
                     label.textContent = isChecked ? 'ON' : 'OFF';
@@ -361,6 +522,8 @@
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
                         'X-CSRF-TOKEN': "{{ csrf_token() }}"
                     },
                     body: JSON.stringify({
@@ -369,54 +532,29 @@
                     })
                 })
                 .then(response => response.json().then(data => ({ status: response.status, body: data })))
-                .then(({ status, body }) => {
-                    const iconBox = document.querySelector('.toast-icon');
-                    const icon = iconBox.querySelector('i');
-                    const progressBar = document.getElementById('toast-progress');
-
+                .then(({ body }) => {
                     if (body.success) {
-                        iconBox.className = 'toast-icon me-3 d-flex align-items-center justify-content-center bg-success-lt rounded-circle';
-                        icon.className = 'ti ti-check text-success fs-2';
-                        progressBar.className = 'progress-bar bg-success';
-                        toastMsg.textContent = body.message;
+                        if (headerToggle && typeof body.all_assigned !== 'undefined') {
+                            headerToggle.checked = Boolean(body.all_assigned);
+                        }
+                        showPermissionToast(true, body.message);
                     } else {
-                        iconBox.className = 'toast-icon me-3 d-flex align-items-center justify-content-center bg-danger-lt rounded-circle';
-                        icon.className = 'ti ti-x text-danger fs-2';
-                        progressBar.className = 'progress-bar bg-danger';
-                        toastMsg.textContent = body.message || 'No se pudo actualizar el permiso.';
-                        
                         // Revertir
                         this.checked = !isChecked;
                         if (label) {
                             label.textContent = !isChecked ? 'ON' : 'OFF';
                             label.className = 'form-check-label small fw-bold ' + (!isChecked ? 'text-primary' : 'text-secondary');
                         }
+                        showPermissionToast(false, body.message);
                     }
-                    
-                    progressBar.style.width = '100%';
-                    toast.show();
-                    
-                    setTimeout(() => {
-                        progressBar.style.transition = 'width 3s linear';
-                        progressBar.style.width = '0%';
-                    }, 100);
                 })
-                .catch(error => {
-                    const iconBox = document.querySelector('.toast-icon');
-                    const icon = iconBox.querySelector('i');
-                    const progressBar = document.getElementById('toast-progress');
-
-                    iconBox.className = 'toast-icon me-3 d-flex align-items-center justify-content-center bg-danger-lt rounded-circle';
-                    icon.className = 'ti ti-alert-triangle text-danger fs-2';
-                    progressBar.className = 'progress-bar bg-danger';
-                    toastMsg.textContent = 'Error de conexión con el servidor.';
-                    
+                .catch(() => {
                     this.checked = !isChecked;
                     if (label) {
                         label.textContent = !isChecked ? 'ON' : 'OFF';
                         label.className = 'form-check-label small fw-bold ' + (!isChecked ? 'text-primary' : 'text-secondary');
                     }
-                    toast.show();
+                    showPermissionToast(false, 'Error de conexión con el servidor.');
                 });
             });
         });

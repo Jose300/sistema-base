@@ -38,7 +38,23 @@ class PermissionsController extends Controller
         $developPermissionsCount = $developRole ? $developRole->permissions()->count() : Permission::count();
         $totalPermissionsCount = Permission::count();
 
-        return view('config.permissions.index', compact('roles', 'permissions', 'developPermissionsCount', 'totalPermissionsCount'));
+        $roleAllChecked = [];
+        foreach ($roles as $role) {
+            if (strtolower($role->name) === 'develop') {
+                $roleAllChecked[$role->id] = true;
+            } else {
+                $roleAllChecked[$role->id] = $totalPermissionsCount > 0
+                    && $role->permissions()->count() >= $totalPermissionsCount;
+            }
+        }
+
+        return view('config.permissions.index', compact(
+            'roles',
+            'permissions',
+            'developPermissionsCount',
+            'totalPermissionsCount',
+            'roleAllChecked'
+        ));
     }
 
     public function toggle(Request $request)
@@ -65,6 +81,8 @@ class PermissionsController extends Controller
                 $accion = 'CREAR';
             }
 
+            app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+
             \App\Services\AuditService::log([
                 'modulo' => 'Permisos',
                 'tabla' => 'role_has_permissions',
@@ -77,10 +95,80 @@ class PermissionsController extends Controller
                 'campos_modificados' => ['permission', 'role'],
             ]);
 
+            $totalPermissions = Permission::count();
+            $allAssigned = $totalPermissions > 0 && $role->permissions()->count() >= $totalPermissions;
+
             return response()->json([
                 'success' => true,
                 'status' => $status,
+                'all_assigned' => $allAssigned,
                 'message' => 'Permiso actualizado correctamente.'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function toggleAll(Request $request)
+    {
+        try {
+            if (!auth()->user()?->can('asignar-permisos')) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Usted no posee los privilegios necesarios para asignar permisos.'
+                ], 403);
+            }
+
+            $role = Role::findById($request->role_id);
+
+            // Protección permanente para el rol Develop
+            if (strtolower($role->name) === 'develop') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'El rol Develop posee control total permanente y sus permisos no pueden ser modificados.'
+                ], 403);
+            }
+
+            $assignAll = filter_var($request->state, FILTER_VALIDATE_BOOLEAN);
+            $previousCount = $role->permissions()->count();
+
+            if ($assignAll) {
+                $allPermissions = Permission::all();
+                $role->syncPermissions($allPermissions);
+                $status = 'assigned_all';
+                $accion = 'CREAR';
+                $message = "Todos los permisos fueron asignados al rol '{$role->name}'.";
+            } else {
+                $role->syncPermissions([]);
+                $status = 'revoked_all';
+                $accion = 'ELIMINAR';
+                $message = "Todos los permisos fueron revocados del rol '{$role->name}'.";
+            }
+
+            app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+
+            \App\Services\AuditService::log([
+                'modulo' => 'Permisos',
+                'tabla' => 'role_has_permissions',
+                'accion' => $accion,
+                'registro_id' => $role->id,
+                'registro_codigo' => $role->name,
+                'registro_nombre' => $assignAll
+                    ? "Asignación masiva de permisos al Rol '{$role->name}'"
+                    : "Revocación masiva de permisos del Rol '{$role->name}'",
+                'data_anterior' => ['permissions_count' => $previousCount],
+                'data_nueva' => ['permissions_count' => $role->permissions()->count()],
+                'campos_modificados' => ['permissions'],
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'status' => $status,
+                'all_assigned' => $assignAll,
+                'message' => $message,
             ]);
         } catch (\Exception $e) {
             return response()->json([

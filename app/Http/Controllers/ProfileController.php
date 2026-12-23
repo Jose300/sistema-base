@@ -25,6 +25,8 @@ class ProfileController extends Controller
         $user->country_code = $request->country_code;
         $user->area_code = $request->area_code;
         $user->phone = $request->phone;
+        $telegramId = trim((string) $request->input('telegram_chat_id', ''));
+        $user->telegram_chat_id = ($telegramId !== '' && !str_starts_with($telegramId, '-')) ? $telegramId : null;
 
         if ($request->filled('password')) {
             $user->password = Hash::make($request->password);

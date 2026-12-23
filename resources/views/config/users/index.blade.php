@@ -170,6 +170,13 @@
                             <label class="form-label">Teléfono</label>
                             <input type="text" name="phone" class="form-control" placeholder="1234567">
                         </div>
+                        <div class="col-md-12">
+                            <label class="form-label">
+                                <i class="ti ti-brand-telegram text-azure me-1"></i> Telegram Chat ID Personal <span class="text-muted fw-normal">(Opcional)</span>
+                            </label>
+                            <input type="text" name="telegram_chat_id" class="form-control font-monospace" placeholder="Ej: 123456789">
+                            <small class="form-hint">Chat ID personal del usuario para recibir alertas privadas vía Telegram.</small>
+                        </div>
                         <div class="col-md-6">
                             <label class="form-label">Contraseña</label>
                             <div class="input-group input-group-flat">

@@ -22,12 +22,24 @@ Route::middleware('auth')->group(function () {
     Route::get('/perfil', [App\Http\Controllers\ProfileController::class, 'index'])->name('perfil.index');
     Route::put('/perfil', [App\Http\Controllers\ProfileController::class, 'update'])->name('perfil.update');
 
+    // Centro de Notificaciones del Sistema (Todos los Usuarios Autenticados)
+    Route::prefix('notificaciones')->name('notificaciones.')->group(function () {
+        Route::get('/', [App\Http\Controllers\NotificacionController::class, 'index'])->name('index');
+        Route::get('/recent', [App\Http\Controllers\NotificacionController::class, 'recent'])->name('recent');
+        Route::get('/{id}/detalle', [App\Http\Controllers\NotificacionController::class, 'showDetalle'])->name('detalle');
+        Route::post('/{id}/read', [App\Http\Controllers\NotificacionController::class, 'markAsRead'])->name('read');
+        Route::post('/mark-all-read', [App\Http\Controllers\NotificacionController::class, 'markAllAsRead'])->name('mark-all-read');
+        Route::post('/clear-all', [App\Http\Controllers\NotificacionController::class, 'clearAll'])->name('clear-all');
+        Route::delete('/{id}', [App\Http\Controllers\NotificacionController::class, 'destroy'])->name('destroy');
+    });
+
     // Configuración
     Route::prefix('configuracion')->group(function () {
         Route::resource('usuarios', App\Http\Controllers\Config\UsersController::class)->names('usuarios');
         Route::resource('roles', App\Http\Controllers\Config\RolesController::class)->names('roles');
         Route::get('/permisos', [App\Http\Controllers\Config\PermissionsController::class, 'index'])->name('permisos.index');
         Route::post('/permisos/toggle', [App\Http\Controllers\Config\PermissionsController::class, 'toggle'])->name('permisos.toggle');
+        Route::post('/permisos/toggle-all', [App\Http\Controllers\Config\PermissionsController::class, 'toggleAll'])->name('permisos.toggle-all');
         // Auditoría
         Route::get('/auditoria', [App\Http\Controllers\Config\AuditController::class, 'index'])->name('auditorias.index');
         Route::get('/auditoria/exportar', [App\Http\Controllers\Config\AuditController::class, 'export'])->name('auditorias.export');
@@ -81,6 +93,19 @@ Route::middleware('auth')->group(function () {
                 Route::delete('/{conexion}', [App\Http\Controllers\Config\ConexionController::class, 'destroy'])->whereNumber('conexion')->name('destroy');
                 Route::post('/limpiar', [App\Http\Controllers\Config\ConexionController::class, 'limpiar'])->name('limpiar');
             });
+        });
+
+        // Módulo de Configuración de Alertas & Notificaciones
+        Route::middleware('permission:configurar-alertas')->prefix('alertas')->name('alertas.')->group(function () {
+            Route::get('/', [App\Http\Controllers\Config\AlertaConfigController::class, 'index'])->name('index');
+            Route::post('/grupos', [App\Http\Controllers\Config\AlertaConfigController::class, 'storeGrupo'])->name('store-grupo');
+            Route::put('/globales', [App\Http\Controllers\Config\AlertaConfigController::class, 'updateGlobal'])->name('update-global');
+            Route::put('/grupos/{grupo}', [App\Http\Controllers\Config\AlertaConfigController::class, 'updateGrupo'])->name('update-grupo');
+            Route::delete('/grupos/{grupo}', [App\Http\Controllers\Config\AlertaConfigController::class, 'destroyGrupo'])->name('destroy-grupo');
+            Route::post('/grupos/{grupo}/toggle', [App\Http\Controllers\Config\AlertaConfigController::class, 'toggleGrupo'])->name('toggle-grupo');
+            Route::post('/grupos/{grupo}/test', [App\Http\Controllers\Config\AlertaConfigController::class, 'testGrupo'])->name('test-grupo');
+            Route::post('/test-telegram', [App\Http\Controllers\Config\AlertaConfigController::class, 'testTelegram'])->name('test-telegram');
+            Route::post('/test-email', [App\Http\Controllers\Config\AlertaConfigController::class, 'testEmail'])->name('test-email');
         });
     });
 });

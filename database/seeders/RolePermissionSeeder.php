@@ -148,6 +148,18 @@ class RolePermissionSeeder extends Seeder
                 'module' => 'Conexiones',
                 'description' => 'Exportar reporte de conexiones y sesiones a Excel o CSV'
             ],
+
+            // Notificaciones (2)
+            [
+                'name' => 'ver-notificaciones',
+                'module' => 'Notificaciones',
+                'description' => 'Acceder al centro de notificaciones personal y consultar alertas recibidas'
+            ],
+            [
+                'name' => 'configurar-alertas',
+                'module' => 'Notificaciones',
+                'description' => 'Administrar grupos de alertas, canales globales (Correo y Telegram) e historial de envíos'
+            ],
         ];
 
         // Eliminar permisos antiguos que no pertenezcan a los módulos base
@@ -180,10 +192,11 @@ class RolePermissionSeeder extends Seeder
         // Admin: Todos los permisos base
         $adminRole->syncPermissions($allPermissions);
 
-        // Usuario: Permisos de su perfil
+        // Usuario: Permisos de su perfil y notificaciones
         $userRole->syncPermissions([
             'ver-perfil',
             'editar-perfil',
+            'ver-notificaciones',
         ]);
 
         // Asegurar que los usuarios administradores sigan existiendo y tengan rol Develop

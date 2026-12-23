@@ -75,6 +75,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 updateModalAreaCodes(country, area);
                 updateModalFlag();
                 if (userForm.phone) userForm.phone.value = data.usuario.phone || '';
+                if (userForm.telegram_chat_id) userForm.telegram_chat_id.value = data.usuario.telegram_chat_id || '';
                 userForm.role.value = data.role;
                 userForm.status.value = data.usuario.status;
                 userForm.password.value = '';
